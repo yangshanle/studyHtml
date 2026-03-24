@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>背景+毛玻璃+音乐测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Noto Sans SC", "微软雅黑", sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        :root {
+            --primary-color: #5b86e5;
+            --text-primary: #2d3748;
+            --radius-lg: 16px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        /* 核心：背景全景固定（必须单独层级） */
+        body {
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+            /* 移除body直接背景，改用伪元素（避免层级冲突） */
+        }
+        /* 背景伪元素（单独层级，确保不被覆盖） */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://picsum.photos/1920/1080') center/cover no-repeat;
+            z-index: -1; /* 背景层级最低 */
+            filter: brightness(0.9); /* 稍微调暗，让内容更清晰 */
+        }
+
+        /* 毛玻璃核心样式（兼容写法） */
+        .glass {
+            background: rgba(255, 255, 255, 0.7); /* 关键：半透明白色 */
+            backdrop-filter: blur(6px); /* 毛玻璃模糊 */
+            -webkit-backdrop-filter: blur(12px); /* 兼容Safari/Chrome */
+            /* 兜底：如果毛玻璃失效，显示浅背景 */
+            background-color: rgba(255, 255, 255, 0.85);
+        }
+
+        /* 顶部导航（加glass类） */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            @extend .glass; /* 复用毛玻璃样式 */
+            background: rgba(91, 134, 229, 0.7); /* 半透明蓝 */
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 200;
+        }
+
+        /* 侧边栏（加glass类） */
+        .sidebar {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            width: 240px;
+            height: calc(100vh - 60px);
+            @extend .glass; /* 复用毛玻璃样式 */
+            background: rgba(44, 62, 80, 0.7); /* 半透明深灰 */
+            color: white;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            margin-left: 240px;
+            margin-top: 60px;
+            min-height: calc(100vh - 60px);
+            padding: 25px;
+            position: relative;
+            z-index: 3;
+        }
+
+        /* 卡片（加glass类） */
+        .page-card {
+            max-width: 1300px;
+            margin: 0 auto;
+            @extend .glass; /* 复用毛玻璃样式 */
+            padding: 25px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255, 255, 255, 0.2); /* 加边框增强毛玻璃视觉 */
+        }
+
+        /* 音乐控制按钮 */
+        .music-controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary-color);
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+    <!-- 兼容低版本浏览器的备用样式（如果@extend失效） -->
+    <style>
+        /* 兜底：直接写毛玻璃样式，不用@extend */
+        .top-nav {
+            background: rgba(91, 134, 229, 0.7) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+        }
+        .sidebar {
+            background: rgba(44, 62, 80, 0.7) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+        }
+        .page-card {
+            background: rgba(255, 255, 255, 0.7) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- 必须存在的音频标签 -->
+    <audio id="bg-music" style="display: none;"></audio>
+
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="top-logo">测试标题</div>
+        <div class="user-info">测试用户</div>
+    </div>
+
+    <!-- 侧边栏 -->
+    <div class="sidebar">侧边栏内容<br>能看到背后的背景图</div>
+
+    <!-- 主内容 -->
+    <div class="main-content">
+        <div class="page-card">
+            <h2>✅ 毛玻璃+背景全景测试</h2>
+            <p>如果看到这段文字的容器是“模糊透明”的，能透过容器看到背后的背景图 → 毛玻璃生效！</p>
+            <p>如果是实色白色 → 需检查浏览器设置</p>
+            
+            <!-- 音乐控制按钮 -->
+            <div class="music-controls">
+                <button id="play-music">播放音乐</button>
+                <button id="pause-music">暂停音乐</button>
+                <input type="range" id="music-volume" min="0" max="1" step="0.1" value="0.5" title="音量">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟StorageUtil
+        const StorageUtil = {
+            getUserData: function(username) {
+                const data = localStorage.getItem(`user_${username}`);
+                return data ? JSON.parse(data) : {};
+            },
+            saveUserData: function(username, data) {
+                localStorage.setItem(`user_${username}`, JSON.stringify(data));
+            },
+            readFileAsDataURL: function(file, callback) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    callback(e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 模拟登录用户
+            localStorage.setItem('currentUser', 'testuser');
+
+            // 初始化音乐
+            const audioEl = document.getElementById('bg-music');
+            // 可用的默认音乐链接
+            const DEFAULT_MUSIC_URL = 'https://cdn.freesound.org/previews/514/514070_10226512-lq.mp3';
+            audioEl.src = DEFAULT_MUSIC_URL;
+            audioEl.loop = true;
+            audioEl.volume = 0.5;
+
+            // 音乐控制
+            document.getElementById('play-music').addEventListener('click', () => {
+                audioEl.play().catch(err => alert('播放失败：' + err.message));
+            });
+            document.getElementById('pause-music').addEventListener('click', () => {
+                audioEl.pause();
+            });
+            document.getElementById('music-volume').addEventListener('input', (e) => {
+                audioEl.volume = e.target.value;
+            });
+        });
+    </script>
+</body>
+</html>

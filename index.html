@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本地学习记录系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- 引入思源黑体（圆润字体） -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap">
+</head>
+<body>
+    <!-- 登录/注册页面（样式优化） -->
+    <div id="auth-page" class="page active">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1 class="auth-logo">📚 学习记录系统</h1>
+                <div class="divider-soft"></div>
+            </div>
+            <div class="auth-tabs">
+                <button id="login-tab" class="tab-btn active" onclick="switchAuthTab('login')">登录</button>
+                <button id="register-tab" class="tab-btn" onclick="switchAuthTab('register')">注册</button>
+            </div>
+            
+            <!-- 登录表单 -->
+            <div id="login-form" class="auth-form active">
+                <h2 class="form-title">欢迎回来 🌟</h2>
+                <input type="text" id="login-username" placeholder="请输入用户名" required>
+                <input type="password" id="login-password" placeholder="请输入密码" required>
+                <button id="login-btn" class="auth-btn">登录</button>
+                <p class="auth-tip" id="login-tip"></p>
+            </div>
+            
+            <!-- 注册表单 -->
+            <div id="register-form" class="auth-form">
+                <h2 class="form-title">新用户注册 🎉</h2>
+                <input type="text" id="reg-username" placeholder="请设置用户名" required>
+                <input type="password" id="reg-password" placeholder="请设置密码（≥6位）" required>
+                <input type="password" id="reg-repassword" placeholder="请确认密码" required>
+                <button id="register-btn" class="auth-btn">注册</button>
+                <p class="auth-tip" id="register-tip"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主应用页面（顶+左双功能区） -->
+    <div id="app-page" class="page">
+        <!-- 顶部功能栏（新增） -->
+        <header class="top-nav">
+            <div class="top-nav-left">
+                <h2 class="top-logo">学习记录系统</h2>
+            </div>
+            <div class="top-nav-middle">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="搜索笔记和日记..." style="padding: 8px 12px; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; background: rgba(255,255,255,0.2); color: white; width: 200px;">
+                    <button id="search-btn" style="margin-left: 10px; padding: 8px 12px; background: rgba(255,255,255,0.3); color: white; border: none; border-radius: 20px; cursor: pointer;">🔍</button>
+                </div>
+                <button class="top-nav-btn active" onclick="switchPage('dashboard')">
+                    <span class="icon">📊</span> 数据概览
+                </button>
+                <button class="top-nav-btn" onclick="switchPage('diary')">
+                    <span class="icon">📝</span> 快速写日记
+                </button>
+                <button class="top-nav-btn" onclick="switchPage('clockIn')">
+                    <span class="icon">✅</span> 今日打卡
+                </button>
+            </div>
+            <div class="top-nav-right">
+                <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()" style="margin-right: 15px; padding: 8px; background: rgba(255,255,255,0.3); color: white; border: none; border-radius: 20px; cursor: pointer;">🌙</button>
+                <span class="user-info" id="top-username"></span>
+                <button class="logout-btn" onclick="logout()">
+                    <span class="icon">🚪</span> 退出
+                </button>
+            </div>
+        </header>
+
+        <!-- 左侧侧边栏（优化样式） -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3 class="sidebar-title">功能菜单</h3>
+                <div class="divider-soft"></div>
+            </div>
+            
+            <div class="sidebar-menu">
+                <!-- 日记子菜单 -->
+                <div class="menu-group">
+                    <h4 class="menu-group-title">📝 日记管理</h4>
+                    <button class="sidebar-btn" onclick="switchPage('diary')">
+                        每日日记
+                    </button>
+                    <button class="sidebar-btn" onclick="switchPage('diary-history')">
+                        历史日记
+                    </button>
+                </div>
+                
+                <!-- 笔记子菜单 -->
+                <div class="menu-group">
+                    <h4 class="menu-group-title">📚 笔记管理</h4>
+                    <button class="sidebar-btn" onclick="switchPage('note')">
+                        我的笔记
+                    </button>
+                    <button class="sidebar-btn" onclick="switchPage('note-category')">
+                        笔记分类
+                    </button>
+                </div>
+                
+                <!-- 打卡子菜单 -->
+                <div class="menu-group">
+                    <h4 class="menu-group-title">✅ 打卡管理</h4>
+                    <button class="sidebar-btn" onclick="switchPage('clockIn')">
+                        今日打卡
+                    </button>
+                    <button class="sidebar-btn" onclick="switchPage('clockIn-history')">
+                        打卡日历
+                    </button>
+                </div>
+                
+                <!-- 个人中心 -->
+                <div class="menu-group">
+                    <h4 class="menu-group-title">👤 个人中心</h4>
+                    <button class="sidebar-btn" onclick="switchPage('profile')">
+                        个人数据
+                    </button>
+                    <button class="sidebar-btn" onclick="switchPage('settings')">
+                        个性化设置
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 右侧内容区域（优化样式） -->
+        <main class="main-content">
+            <!-- 数据概览页（新增） -->
+            <div id="dashboard-page" class="content-page active">
+                <div class="page-card">
+                    <div class="page-header">
+                        <h2 class="page-title">📊 学习数据概览</h2>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="dashboard-stats">
+                        <div class="stat-card">
+                            <h3 class="stat-title">总日记数</h3>
+                            <p class="stat-value" id="dashboard-diary">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 class="stat-title">总笔记数</h3>
+                            <p class="stat-value" id="dashboard-note">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 class="stat-title">总打卡天数</h3>
+                            <p class="stat-value" id="dashboard-clockin">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 class="stat-title">连续打卡</h3>
+                            <p class="stat-value" id="dashboard-continuous">0</p>
+                        </div>
+                    </div>
+                    <div class="divider-soft"></div>
+                    
+                    <!-- 学习时长统计 -->
+                    <div class="chart-section">
+                        <div class="chart-header">
+                            <h3 class="chart-title">📈 学习时长统计</h3>
+                            <div class="chart-controls">
+                                <button class="view-toggle-btn active" data-view="day">日视图</button>
+                                <button class="view-toggle-btn" data-view="week">周视图</button>
+                                <button class="view-toggle-btn" data-view="month">月视图</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="study-time-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="divider-soft"></div>
+                    
+                    <!-- 学习趋势分析 -->
+                    <div class="chart-section">
+                        <div class="chart-header">
+                            <h3 class="chart-title">📉 学习趋势分析</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="study-trend-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="divider-soft"></div>
+                    
+                    <!-- 学习报告 -->
+                    <div class="report-section">
+                        <div class="report-header">
+                            <h3 class="report-title">📋 学习报告</h3>
+                            <div class="report-controls">
+                                <button class="report-toggle-btn active" data-report="week">周报告</button>
+                                <button class="report-toggle-btn" data-report="month">月报告</button>
+                            </div>
+                        </div>
+                        <div class="report-content" id="study-report">
+                            <!-- 报告内容将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 日记区 -->
+            <div id="diary-page" class="content-page">
+                <div class="page-card">
+                    <div class="page-header">
+                        <h2 class="page-title">📝 每日学习日记</h2>
+                        <div class="diary-date">
+                            <input type="date" id="diary-date-input">
+                            <button id="save-diary-btn" class="operate-btn">保存日记</button>
+                        </div>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="diary-content">
+                        <textarea id="diary-text" placeholder="记录今天的学习成果、收获、感悟..."></textarea>
+                        <div class="diary-tags">
+                            <input type="text" id="diary-tag-input" placeholder="添加标签（用逗号分隔）">
+                            <p class="tag-tip">✨ 示例：JavaScript, 前端学习, 算法刷题</p>
+                        </div>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="diary-list" id="diary-list"></div>
+                </div>
+            </div>
+
+            <!-- 日记历史（新增） -->
+            <div id="diary-history-page" class="content-page">
+                <div class="page-card">
+                    <div class="page-header">
+                        <h2 class="page-title">📜 日记历史</h2>
+                        <input type="month" id="diary-history-month" class="month-filter">
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="diary-list" id="diary-history-list"></div>
+                </div>
+            </div>
+
+            <!-- 笔记区 -->
+            <div id="note-page" class="content-page">
+                <div class="page-card">
+                    <div class="page-header">
+                        <h2 class="page-title">📚 学习笔记管理</h2>
+                        <div class="note-actions">
+                            <input type="text" id="new-category" placeholder="新建分类名称">
+                            <button id="add-category-btn" class="operate-btn">添加分类</button>
+                        </div>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="note-container">
+                        <div class="note-categories" id="note-categories"></div>
+                        <div class="divider-v-soft"></div>
+                        <div class="note-editor">
+                            <input type="text" id="note-title" placeholder="笔记标题">
+                            <textarea id="note-content" placeholder="笔记内容..."></textarea>
+                            <div class="note-btn-group">
+                                <button id="save-note-btn" class="operate-btn">保存笔记</button>
+                                <button id="delete-note-btn" class="operate-btn danger">删除当前笔记</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="note-list" id="note-list"></div>
+                </div>
+            </div>
+
+            <!-- 笔记分类（新增） -->
+            <div id="note-category-page" class="content-page">
+                <div class="page-card">
+                    <div class="page-header">
+                        <h2 class="page-title">🗂️ 笔记分类管理</h2>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="category-manage">
+                        <div class="category-list" id="manage-category-list"></div>
+                        <div class="category-edit">
+                            <h3 class="edit-title">编辑分类</h3>
+                            <input type="text" id="edit-category-name" placeholder="分类名称">
+                            <button id="rename-category-btn" class="operate-btn">重命名</button>
+                            <button id="delete-category-btn" class="operate-btn danger">删除分类</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 打卡区 -->
+            <div id="clockIn-page" class="content-page">
+                <div class="page-card">
+                    <div class="page-header">
+                        <h2 class="page-title">✅ 学习打卡</h2>
+                        <div class="clockin-stats">
+                            <p>总打卡天数：<span id="total-clockin" class="text-primary">0</span></p>
+                            <p>连续打卡天数：<span id="continuous-clockin" class="text-primary">0</span></p>
+                        </div>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="clockin-container">
+                        <button id="clockin-btn" class="clockin-btn">今日打卡</button>
+                        <div class="clockin-tip">📌 打卡后可解锁当日学习统计</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 打卡日历（新增） -->
+            <div id="clockIn-history-page" class="content-page">
+                <div class="page-card">
+                    <div class="page-header">
+                        <h2 class="page-title">📅 打卡日历</h2>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="calendar" id="clockin-calendar"></div>
+                </div>
+            </div>
+
+            <!-- 个人主页 -->
+            <div id="profile-page" class="content-page">
+                <div class="page-card">
+                    <div class="page-header">
+                        <h2 class="page-title">👤 个人学习数据</h2>
+                        <div class="profile-username">当前用户：<span id="profile-username" class="text-primary"></span></div>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="profile-stats">
+                        <div class="chart-container">
+                            <canvas id="study-chart"></canvas>
+                        </div>
+                        <div class="divider-soft"></div>
+                        <div class="recent-records">
+                            <h3 class="section-title">最近3条日记</h3>
+                            <div id="recent-diary"></div>
+                            <div class="divider-sm-soft"></div>
+                            <h3 class="section-title">最近3条笔记</h3>
+                            <div id="recent-note"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 个性化设置 -->
+            <div id="settings-page" class="content-page">
+                <div class="page-card">
+                    <div class="page-header">
+                        <h2 class="page-title">⚙️ 个性化设置</h2>
+                        <div class="settings-actions">
+                            <button id="change-pwd-btn" class="operate-btn">修改密码</button>
+                        </div>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="settings-section">
+                        <h3 class="section-title">🎨 背景设置</h3>
+                        <input type="file" id="bg-upload" accept="image/*" class="file-input">
+                        <label for="bg-upload">上传本地背景图片</label>
+                        <div class="bg-style">
+                            <label>背景显示方式：</label>
+                            <select id="bg-style-select" class="form-select">
+                                <option value="cover">覆盖（拉伸填满）</option>
+                                <option value="contain">居中（保持比例）</option>
+                                <option value="repeat">平铺</option>
+                            </select>
+                            <button id="save-bg-btn" class="operate-btn">应用背景</button>
+                        </div>
+                        <p class="settings-tip">✨ 可在js/settings.js中添加预设背景图片地址，无需上传即可选择</p>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="settings-section">
+                        <h3 class="section-title">🎵 背景音乐设置</h3>
+                        <input type="file" id="music-upload" accept="audio/mp3,audio/wav" class="file-input">
+                        <label for="music-upload">上传本地音乐文件（MP3/WAV）</label>
+                        <div class="music-controls">
+                            <button id="play-music-btn" class="operate-btn">播放</button>
+                            <button id="pause-music-btn" class="operate-btn">暂停</button>
+                            <input type="range" id="music-volume" min="0" max="1" step="0.1" value="0.5" class="volume-slider">
+                            <label for="music-volume">音量</label>
+                        </div>
+                        <p class="settings-tip">✨ 可在js/settings.js中添加默认音乐地址，无需上传即可播放</p>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="settings-section">
+                        <h3 class="section-title">📤 数据导出功能</h3>
+                        <div class="export-controls">
+                            <button id="export-json-btn" class="operate-btn">导出为JSON</button>
+                            <button id="export-markdown-btn" class="operate-btn">导出为Markdown</button>
+                            <button id="export-all-btn" class="operate-btn">一键导出所有数据</button>
+                        </div>
+                        <p class="settings-tip">✨ 导出的数据将保存到本地文件，可用于备份或迁移</p>
+                    </div>
+                    <div class="divider-soft"></div>
+                    <div class="settings-section">
+                        <h3 class="section-title">⏰ 学习提醒设置</h3>
+                        <div class="reminder-settings">
+                            <div class="setting-item">
+                                <label>提醒时间：</label>
+                                <input type="time" id="reminder-time" class="form-select">
+                            </div>
+                            <div class="setting-item">
+                                <label>提醒频率：</label>
+                                <select id="reminder-frequency" class="form-select">
+                                    <option value="daily">每天</option>
+                                    <option value="weekdays">工作日</option>
+                                    <option value="custom">自定义</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <label>提醒内容：</label>
+                                <input type="text" id="reminder-content" class="form-select" placeholder="请输入提醒内容">
+                            </div>
+                            <div class="setting-item">
+                                <button id="save-reminder-btn" class="operate-btn">保存提醒设置</button>
+                                <button id="test-reminder-btn" class="operate-btn">测试提醒</button>
+                            </div>
+                        </div>
+                        <div class="divider-sm-soft"></div>
+                        <div class="reminder-history">
+                            <h4>提醒历史</h4>
+                            <div id="reminder-history-list"></div>
+                        </div>
+                        <p class="settings-tip">✨ 浏览器需要允许通知权限才能收到提醒</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 音频播放器（隐藏） -->
+    <audio id="bg-music" controls style="display: none;"></audio>
+
+    <!-- 引入JS模块 -->
+    <script src="js/utils.js"></script>
+    <script src="js/user.js"></script>
+    <script src="js/diary.js"></script>
+    <script src="js/note.js"></script>
+    <script src="js/clockIn.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
